@@ -82,9 +82,17 @@ def upgrade() -> None:
     op.create_index("ix_kb_chunk_version_ordinal", "kb_chunk", ["version_id", "ordinal"])
     op.create_index("ix_kb_chunk_active", "kb_chunk", ["document_id", "is_active"])
 
+    op.execute("CREATE SEQUENCE IF NOT EXISTS kb_ingest_job_seq START WITH 1")
     op.create_table(
         "kb_ingest_job",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column(
+            "seq",
+            sa.BigInteger(),
+            sa.Sequence("kb_ingest_job_seq"),
+            nullable=False,
+            unique=True,
+        ),
         sa.Column("org_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("site_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("document_id", postgresql.UUID(as_uuid=True), nullable=False),
@@ -115,10 +123,19 @@ def upgrade() -> None:
         postgresql_where=sa.text("status <> 'done' AND deleted_at IS NULL"),
     )
     op.create_index("ix_kb_ingest_job_claim", "kb_ingest_job", ["status", "next_retry_at"])
+    op.create_index("ix_kb_ingest_job_seq", "kb_ingest_job", ["seq"])
 
+    op.execute("CREATE SEQUENCE IF NOT EXISTS kb_ingest_job_event_seq START WITH 1")
     op.create_table(
         "kb_ingest_job_event",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column(
+            "seq",
+            sa.BigInteger(),
+            sa.Sequence("kb_ingest_job_event_seq"),
+            nullable=False,
+            unique=True,
+        ),
         sa.Column("job_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("from_status", sa.String(16), nullable=True),
         sa.Column("to_status", sa.String(16), nullable=False),
@@ -129,12 +146,15 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(["job_id"], ["kb_ingest_job.id"], name="fk_kb_job_event_job"),
     )
-    op.create_index("ix_kb_job_event_job_created", "kb_ingest_job_event", ["job_id", "created_at"])
+    op.create_index("ix_kb_job_event_job_seq", "kb_ingest_job_event", ["job_id", "seq"])
 
 
 def downgrade() -> None:
     op.drop_table("kb_ingest_job_event")
+    op.execute("DROP SEQUENCE IF EXISTS kb_ingest_job_event_seq")
+    op.drop_index("ix_kb_ingest_job_seq", table_name="kb_ingest_job")
     op.drop_index("ix_kb_ingest_job_claim", table_name="kb_ingest_job")
+    op.execute("DROP SEQUENCE IF EXISTS kb_ingest_job_seq")
     op.drop_index("uq_kb_ingest_job_active_version", table_name="kb_ingest_job")
     op.drop_table("kb_ingest_job")
     op.drop_table("kb_chunk")

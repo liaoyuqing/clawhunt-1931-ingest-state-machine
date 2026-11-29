@@ -127,6 +127,10 @@ def transition(
 
 
 def history(job: KbIngestJob) -> list[str]:
-    """Ordered status list taken from the append-only event log."""
-    ordered = sorted(job.events, key=lambda e: (e.created_at, e.to_status))
+    """Ordered status list taken from the append-only event log.
+
+    The order comes from the monotonic seq column, not from timestamps: two
+    transitions inside the same microsecond must keep their real order.
+    """
+    ordered = sorted(job.events, key=lambda e: e.seq)
     return [e.to_status for e in ordered]

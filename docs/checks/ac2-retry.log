@@ -1,5 +1,5 @@
 # AC2 embedding failure retries automatically and ends in done
-# generated_at=2026-11-29T04:30:39.010936+00:00
+# generated_at=2026-11-29T04:45:24.007855+00:00
 # postgres=16.4
 AC | 状态项 | 期望值 | 实测值 | 证据文件
 AC2 | ticks_to_done | 3 | 3 | ac2-retry.log

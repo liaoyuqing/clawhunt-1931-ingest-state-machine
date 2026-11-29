@@ -195,7 +195,7 @@ def test_requeue_transition_is_visible_in_the_event_log(session, org_id, site_id
     session.expire_all()
     stored = session.get(KbIngestJob, job.id)
     assert stored is not None
-    targets = [e.to_status for e in sorted(stored.events, key=lambda e: e.created_at)]
+    targets = [e.to_status for e in sorted(stored.events, key=lambda e: e.seq)]
     assert targets.count(FAILED) == 1
     assert targets.count(QUEUED) == 1
     assert targets[-1] == DONE

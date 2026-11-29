@@ -1,5 +1,5 @@
 # AC1 queued -> done with parser and embedder stubs
-# generated_at=2026-11-29T04:30:38.811487+00:00
+# generated_at=2026-11-29T04:45:23.872631+00:00
 # postgres=16.4
 AC | 状态项 | 期望值 | 实测值 | 证据文件
 AC1 | final_status | done | done | ac1-happy-path.log
@@ -9,11 +9,11 @@ AC1 | parser_calls | 1 | 1 | ac1-happy-path.log
 AC1 | embedder_calls | 1 | 1 | ac1-happy-path.log
 AC1 | notify_calls | 0 | 0 | ac1-happy-path.log
 AC1 | event_timestamps_monotonic | True | True | ac1-happy-path.log
-AC1 | current_version_id | d4a3087a-65c9-4180-baeb-02146ed27b74 | d4a3087a-65c9-4180-baeb-02146ed27b74 | ac1-happy-path.log
+AC1 | current_version_id | 7315eda6-50d9-429a-a629-bce40778d319 | 7315eda6-50d9-429a-a629-bce40778d319 | ac1-happy-path.log
 AC1 | chunks_written | 3 | 3 | ac1-happy-path.log
 AC1 | all_chunks_active | True | True | ac1-happy-path.log
 AC1 | all_chunks_embedded | True | True | ac1-happy-path.log
 # stage_sequence=queued|parsing|chunking|indexing|embedding|done
-# started_at=2026-11-29T12:30:38.982358+08:00
-# finished_at=2026-11-29T12:30:39.002758+08:00
+# started_at=2026-11-29T12:45:23.968399+08:00
+# finished_at=2026-11-29T12:45:23.994660+08:00
 RESULT=PASS

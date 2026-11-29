@@ -14,7 +14,7 @@ from tests.conftest import make_document, make_job, make_version
 
 def _status_sequence(job: KbIngestJob) -> list[str]:
     """queued plus every recorded target status, in log order."""
-    events = sorted(job.events, key=lambda e: (e.created_at, e.to_status))
+    events = sorted(job.events, key=lambda e: e.seq)
     first = events[0].from_status if events else job.status
     return [first or QUEUED] + [e.to_status for e in events]
 
@@ -95,7 +95,7 @@ def test_timestamps_are_monotonic_across_the_pipeline(session, org_id, site_id, 
     session.expire_all()
     stored = session.get(KbIngestJob, job.id)
     assert stored is not None
-    stamps = [e.created_at for e in sorted(stored.events, key=lambda e: e.created_at)]
+    stamps = [e.created_at for e in sorted(stored.events, key=lambda e: e.seq)]
     assert stamps == sorted(stamps)
     assert stored.started_at is not None and stored.finished_at is not None
     assert stored.started_at <= stored.finished_at

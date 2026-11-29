@@ -44,7 +44,7 @@ CLAIM_SQL = text(
     "  AND (status = 'queued' "
     "       OR (status = 'failed' AND attempt < max_attempts "
     "           AND (next_retry_at IS NULL OR next_retry_at <= now()))) "
-    "ORDER BY created_at "
+    "ORDER BY seq "
     "LIMIT 1 "
     "FOR UPDATE SKIP LOCKED"
 )
@@ -297,6 +297,6 @@ def due_jobs(session: Session) -> list[tuple[uuid.UUID, str, int]]:
                 ),
             ),
         )
-        .order_by(KbIngestJob.created_at)
+        .order_by(KbIngestJob.seq)
     )
     return [(r[0], r[1], r[2]) for r in session.execute(stmt)]

@@ -116,10 +116,14 @@ WHERE deleted_at IS NULL
   AND (status = 'queued'
        OR (status = 'failed' AND attempt < max_attempts
            AND (next_retry_at IS NULL OR next_retry_at <= now())))
-ORDER BY created_at
+ORDER BY seq
 LIMIT 1
 FOR UPDATE SKIP LOCKED
 ```
+
+领取顺序按 `seq`（插入时取一次数据库序列，单调递增），不按 `created_at`：
+同一事务里插入的多条任务时间戳完全相同，用它排序会让队列顺序随机漂移，
+集成测试就会出现「时好时坏」的假失败。
 
 幂等判定：任务按 `(document_id, version_id)` 去重。若同一对已有 `done` 的任务，新任务
 直接置 `done`，不再解析、切片、向量化，也不改写任何已存的向量；部分唯一索引再挡住

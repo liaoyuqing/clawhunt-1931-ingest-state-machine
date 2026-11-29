@@ -188,6 +188,8 @@ def test_run_once_processes_each_job_exactly_once_over_ticks(session, org_id, si
     embedder = FakeEmbedder(dim=8)
     notifier = FakeNotifier()
     document = make_document(session, org_id, site_id)
+    # The claim query orders by the insertion sequence, so the enqueue order below
+    # is exactly the order the worker must observe.
     jobs = [make_job(session, document, make_version(session, document, i)) for i in (1, 2)]
     session.commit()
 

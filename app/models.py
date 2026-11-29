@@ -12,11 +12,13 @@ from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     DateTime,
     ForeignKey,
     Index,
     Integer,
+    Sequence,
     String,
     Text,
     UniqueConstraint,
@@ -132,6 +134,12 @@ class KbIngestJob(TimestampMixin, Base):
     __tablename__ = "kb_ingest_job"
 
     id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Insertion order. created_at is the transaction timestamp, so several jobs
+    # enqueued in one transaction share it; the queue order must not depend on
+    # that tie or on random UUIDs, hence a dedicated monotonic column.
+    seq: Mapped[int] = mapped_column(
+        BigInteger, Sequence("kb_ingest_job_seq"), nullable=False, unique=True
+    )
     org_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     site_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     document_id: Mapped[uuid.UUID] = mapped_column(
@@ -157,7 +165,7 @@ class KbIngestJob(TimestampMixin, Base):
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     events: Mapped[list["KbIngestJobEvent"]] = relationship(
-        back_populates="job", order_by="KbIngestJobEvent.created_at", cascade="all, delete-orphan"
+        back_populates="job", order_by="KbIngestJobEvent.seq", cascade="all, delete-orphan"
     )
 
     __table_args__ = (
@@ -180,6 +188,12 @@ class KbIngestJobEvent(Base):
     __tablename__ = "kb_ingest_job_event"
 
     id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Monotonic per-database sequence. Timestamps are not enough to order the log:
+    # two fast transitions can share a microsecond, and sorting those by status
+    # name would silently reorder the history the acceptance tests assert on.
+    seq: Mapped[int] = mapped_column(
+        BigInteger, Sequence("kb_ingest_job_event_seq"), nullable=False, unique=True
+    )
     job_id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True),
         ForeignKey("kb_ingest_job.id", name="fk_kb_job_event_job"),
@@ -197,7 +211,7 @@ class KbIngestJobEvent(Base):
 
     job: Mapped[KbIngestJob] = relationship(back_populates="events")
 
-    __table_args__ = (Index("ix_kb_job_event_job_created", "job_id", "created_at"),)
+    __table_args__ = (Index("ix_kb_job_event_job_seq", "job_id", "seq"),)
 
 
 __all__ = [

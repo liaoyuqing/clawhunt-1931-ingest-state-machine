@@ -134,7 +134,7 @@ def ac1() -> None:
         session.commit()
         session.expire_all()
         stored = session.get(KbIngestJob, job.id)
-        events = sorted(stored.events, key=lambda e: e.created_at)
+        events = sorted(stored.events, key=lambda e: e.seq)
         sequence = [events[0].from_status] + [e.to_status for e in events]
         stages = "|".join(sequence)
         log.check("final_status", DONE, stored.status)
@@ -350,7 +350,7 @@ def ac4() -> None:
         stored = session.get(KbIngestJob, job.id)
         log.check("job_status", DONE, stored.status)
         log.check("job_attempt", 1, stored.attempt)
-        events = [e.to_status for e in sorted(stored.events, key=lambda e: e.created_at)]
+        events = [e.to_status for e in sorted(stored.events, key=lambda e: e.seq)]
         log.check("parsing_events", 1, events.count("parsing"))
         chunks = list(
             session.execute(
