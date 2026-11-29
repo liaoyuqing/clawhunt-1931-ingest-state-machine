@@ -64,11 +64,16 @@ class RunReport:
 
 
 def claim_one(session: Session, worker_id: str) -> KbIngestJob | None:
-    """Lock and return exactly one runnable job, or ``None`` when none is due."""
+    """Lock and return exactly one runnable job, or ``None`` when none is due.
+
+    The lock is taken by ``CLAIM_SQL`` itself, so the follow-up fetch must not
+    ask for a second locking clause: repeating FOR UPDATE here without
+    SKIP LOCKED would turn a skip into a wait and defeat the point.
+    """
     row = session.execute(CLAIM_SQL).first()
     if row is None:
         return None
-    job = session.get(KbIngestJob, row[0], with_for_update=True)
+    job = session.get(KbIngestJob, row[0])
     if job is None:
         return None
     job.locked_by = worker_id
@@ -208,8 +213,22 @@ def process_one(
         report.stages.append(DONE)
     except Exception as exc:  # noqa: BLE001 - any stage failure fails the job
         session.rollback()
-        reloaded = session.get(KbIngestJob, report.claimed, with_for_update=True)
-        assert reloaded is not None
+        # The rollback released this worker's row lock, so the retry record is
+        # re-fetched with SKIP LOCKED too: if a peer already took the row over,
+        # this worker stays out of the way instead of blocking on it or writing
+        # a second history for the same attempt.
+        reloaded = (
+            session.execute(
+                select(KbIngestJob)
+                .where(KbIngestJob.id == report.claimed)
+                .with_for_update(skip_locked=True)
+            )
+            .scalars()
+            .first()
+        )
+        if reloaded is None:
+            report.final_status = "claimed_by_peer"
+            return report
         if reloaded.status == FAILED:
             # The rollback restored the row to the status of the previous attempt.
             # Re-apply this attempt's re-queue first, otherwise failed -> failed
