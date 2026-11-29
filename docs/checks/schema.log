@@ -1,0 +1,12 @@
+# ENV delivered schema snapshot
+# generated_at=2026-11-29T04:30:38.647701+00:00
+# postgres=16.4
+AC | 状态项 | 期望值 | 实测值 | 证据文件
+ENV | postgres_server_version | 16.4 | 16.4 | schema.log
+ENV | pgvector_installed | True | True | schema.log
+ENV | tables | alembic_version|kb_chunk|kb_document|kb_document_version|kb_ingest_job|kb_ingest_job_event | alembic_version|kb_chunk|kb_document|kb_document_version|kb_ingest_job|kb_ingest_job_event | schema.log
+ENV | partial_unique_index_present | True | True | schema.log
+ENV | partial_unique_index_has_where | True | True | schema.log
+# indexdef=CREATE UNIQUE INDEX uq_kb_ingest_job_active_version ON public.kb_ingest_job USING btree (document_id, version_id) WHERE (((status)::text <> 'done'::text) AND (deleted_at IS NULL))
+# alembic_revision=0001_ingest
+RESULT=PASS

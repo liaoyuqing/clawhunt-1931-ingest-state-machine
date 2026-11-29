@@ -1,0 +1,15 @@
+# AC3 old chunks deactivated but still readable by id after a new version
+# generated_at=2026-11-29T04:30:39.184044+00:00
+# postgres=16.4
+AC | 状态项 | 期望值 | 实测值 | 证据文件
+AC3 | v1_chunks_after_first_ingest | 5 | 5 | ac3-version-switch.log
+AC3 | v1_chunks_active_after_first_ingest | True | True | ac3-version-switch.log
+AC3 | current_version_id_is_v2 | 87842ff0-f414-44d9-a15c-bdfe1a9297b5 | 87842ff0-f414-44d9-a15c-bdfe1a9297b5 | ac3-version-switch.log
+AC3 | v1_chunks_retained | 5 | 5 | ac3-version-switch.log
+AC3 | v1_chunks_is_active | False | False | ac3-version-switch.log
+AC3 | v1_chunks_selectable_by_id | 5 | 5 | ac3-version-switch.log
+AC3 | active_chunks_only_from_v2 | True | True | ac3-version-switch.log
+AC3 | active_chunk_count | 3 | 3 | ac3-version-switch.log
+AC3 | total_chunk_rows | 8 | 8 | ac3-version-switch.log
+# v1_chunk_ids=['a00763d6-a12a-4273-a065-58de29e7372f', 'ccf7c665-8aac-4c31-be34-86ed897a8539', '7cc04054-b660-4fa1-8cba-dd3ca1fd178a', '0b95054e-b407-4342-96f9-c6a39a200c82', 'bcc47a91-3b5c-4aa5-83b2-a945e5eccf75']
+RESULT=PASS

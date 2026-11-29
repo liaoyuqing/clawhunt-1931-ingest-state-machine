@@ -1,0 +1,16 @@
+# AC4 two concurrent workers process the same job only once
+# generated_at=2026-11-29T04:30:39.308618+00:00
+# postgres=16.4
+AC | 状态项 | 期望值 | 实测值 | 证据文件
+AC4 | threads_finished | True | True | ac4-concurrency.log
+AC4 | processed_count | 1 | 1 | ac4-concurrency.log
+AC4 | done_count | 1 | 1 | ac4-concurrency.log
+AC4 | no_claim_count | 1 | 1 | ac4-concurrency.log
+AC4 | job_status | done | done | ac4-concurrency.log
+AC4 | job_attempt | 1 | 1 | ac4-concurrency.log
+AC4 | parsing_events | 1 | 1 | ac4-concurrency.log
+AC4 | chunk_rows | 3 | 3 | ac4-concurrency.log
+# worker_outcomes=['no_claim', 'done']
+# barrier_to_join_seconds=0.054
+# contention=two connections, both transactions held open across the barrier
+RESULT=PASS

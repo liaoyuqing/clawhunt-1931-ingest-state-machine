@@ -1,0 +1,12 @@
+[project]
+name = "kb-ingest-state-machine"
+version = "1.0.0"
+description = "Knowledge base ingest job state machine, SKIP LOCKED worker and progress API"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -p no:asyncio: the suite drives asyncio through asyncio.run, so the
+# pytest-asyncio plugin is not needed and only prints an unrelated warning.
+addopts = "-q -p no:asyncio"
+filterwarnings = ["ignore::DeprecationWarning"]
